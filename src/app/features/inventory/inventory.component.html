@@ -1,0 +1,96 @@
+<div class="inventory-container">
+  <app-sidebar></app-sidebar>
+  <div class="main-content">
+    <app-header></app-header>
+    
+    <div class="inventory-content">
+      <div class="inventory-header">
+        <h1>Gestión de Inventario</h1>
+        <div class="header-actions">
+          <div class="search-box">
+            <span class="material-icons search-icon">search</span>
+            <input 
+              type="text" 
+              placeholder="Buscar productos..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearch()"
+              class="search-input"
+            >
+          </div>
+          <button class="add-btn">
+            <span class="material-icons">add</span>
+            Nuevo Producto
+          </button>
+        </div>
+      </div>
+
+      <div class="inventory-table-container" *ngIf="!loading">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>SKU</th>
+              <th>Talla</th>
+              <th>Color</th>
+              <th>Stock Actual</th>
+              <th>Stock Mínimo</th>
+              <th>Precio</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let variant of filteredVariants" class="table-row">
+              <td class="product-cell">
+                <div class="product-info">
+                  <img [src]="variant.products?.image_url" [alt]="variant.products?.name" class="product-image">
+                  <span class="product-name">{{ variant.products?.name }}</span>
+                </div>
+              </td>
+              <td class="sku-cell">{{ variant.sku }}</td>
+              <td class="size-cell">{{ variant.size }}</td>
+              <td class="color-cell">{{ variant.color }}</td>
+              <td class="stock-cell">
+                <span class="stock-number">{{ variant.stock_actual }}</span>
+              </td>
+              <td class="min-stock-cell">{{ variant.stock_minimo }}</td>
+              <td class="price-cell">${{ variant.price.toFixed(2) }}</td>
+              <td class="status-cell">
+                <span class="status-badge" [class]="getStockStatusClass(variant)">
+                  {{ getStockStatus(variant) }}
+                </span>
+                <span 
+                  *ngIf="isLowStock(variant)" 
+                  class="material-icons warning-icon"
+                >
+                  warning
+                </span>
+              </td>
+              <td class="actions-cell">
+                <button class="action-btn edit">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button class="action-btn adjust">
+                  <span class="material-icons">tune</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>Cargando inventario...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && filteredVariants.length === 0" class="empty-state">
+        <span class="material-icons empty-icon">inventory_2</span>
+        <h3>No se encontraron productos</h3>
+        <p>Intenta ajustar tu búsqueda o agrega nuevos productos al inventario.</p>
+      </div>
+    </div>
+  </div>
+</div>

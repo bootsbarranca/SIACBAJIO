@@ -1,0 +1,76 @@
+<div class="products-container">
+  <app-sidebar></app-sidebar>
+  <div class="main-content">
+    <app-header></app-header>
+    
+    <div class="products-content">
+      <div class="products-header">
+        <h1>Catálogo de Productos</h1>
+        <button class="add-btn">
+          <span class="material-icons">add</span>
+          Nuevo Producto
+        </button>
+      </div>
+
+      <div class="products-grid" *ngIf="!loading">
+        <div 
+          *ngFor="let product of products" 
+          class="product-card"
+          (click)="openProductModal(product)"
+        >
+          <div class="product-image-container">
+            <img [src]="product.image_url" [alt]="product.name" class="product-image">
+          </div>
+          <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <p class="product-price">${{ product.base_price.toFixed(2) }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>Cargando catálogo...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div *ngIf="showProductModal" class="modal-overlay" (click)="closeProductModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ selectedProduct?.name }}</h2>
+        <button class="close-btn" (click)="closeProductModal()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="product-image-section">
+          <img [src]="selectedProduct?.image_url" [alt]="selectedProduct?.name" class="modal-product-image">
+        </div>
+
+        <div class="product-details-section">
+          <div class="detail-row">
+            <span class="detail-label">Talla</span>
+            <span class="detail-label">Color</span>
+            <span class="detail-label">SKU</span>
+            <span class="detail-label">Stock</span>
+            <span class="detail-label">Stock Actual</span>
+          </div>
+
+          <div *ngFor="let variant of selectedProductVariants" class="variant-row">
+            <span>{{ variant.size }}</span>
+            <span>{{ variant.color }}</span>
+            <span class="variant-sku">{{ variant.sku }}</span>
+            <span class="stock-indicator" [class]="getVariantStockClass(variant)">
+              {{ variant.stock_actual }}
+            </span>
+            <span class="stock-number">{{ variant.stock_actual }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

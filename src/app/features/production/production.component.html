@@ -1,0 +1,77 @@
+<div class="production-container">
+  <app-sidebar></app-sidebar>
+  <div class="main-content">
+    <app-header></app-header>
+    
+    <div class="production-content">
+      <div class="production-header">
+        <h1>Tablero de Producción</h1>
+        <p>Seguimiento de órdenes de producción en tiempo real</p>
+      </div>
+
+      <div class="kanban-board" *ngIf="!loading">
+        <div *ngFor="let column of columns" class="kanban-column">
+          <div class="column-header" [style.border-left-color]="column.color">
+            <h3>{{ column.title }}</h3>
+            <span class="order-count">{{ getOrdersByStatus(column.id).length }}</span>
+          </div>
+          
+          <div class="column-content">
+            <div 
+              *ngFor="let order of getOrdersByStatus(column.id)" 
+              class="order-card"
+              [style.border-left-color]="column.color"
+            >
+              <div class="order-header">
+                <span class="order-number">{{ order.order_number }}</span>
+                <div class="order-quantity">{{ order.quantity }} pares</div>
+              </div>
+              
+              <div class="order-product">
+                <img 
+                  [src]="order.product_variants?.products?.image_url" 
+                  [alt]="order.product_variants?.products?.name"
+                  class="product-thumbnail"
+                >
+                <div class="product-details">
+                  <h4>{{ order.product_variants?.products?.name }}</h4>
+                  <p>{{ order.product_variants?.size }} - {{ order.product_variants?.color }}</p>
+                </div>
+              </div>
+
+              <div class="order-description" *ngIf="order.description">
+                {{ order.description }}
+              </div>
+
+              <div class="order-actions">
+                <button 
+                  *ngIf="column.id !== 'Pendiente'" 
+                  (click)="moveOrder(order.id, getPreviousStatus(column.id))"
+                  class="move-btn prev"
+                  title="Mover atrás"
+                >
+                  <span class="material-icons">chevron_left</span>
+                </button>
+                
+                <button 
+                  *ngIf="column.id !== 'Terminado'" 
+                  (click)="moveOrder(order.id, getNextStatus(column.id))"
+                  class="move-btn next"
+                  title="Avanzar"
+                >
+                  <span class="material-icons">chevron_right</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>Cargando órdenes de producción...</p>
+      </div>
+    </div>
+  </div>
+</div>

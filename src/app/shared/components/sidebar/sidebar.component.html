@@ -1,0 +1,29 @@
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <img src="https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg" alt="SIACBAJIO" class="logo-image">
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <li *ngFor="let item of menuItems" class="nav-item">
+        <a 
+          (click)="navigate(item.route)" 
+          class="nav-link"
+          [class.active]="router.url === item.route"
+        >
+          <span class="material-icons nav-icon">{{ item.icon }}</span>
+          <span class="nav-label">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button (click)="logout()" class="logout-btn">
+      <span class="material-icons">logout</span>
+      Cerrar Sesión
+    </button>
+  </div>
+</div>

@@ -1,0 +1,96 @@
+<div class="invoices-container">
+  <app-sidebar></app-sidebar>
+  <div class="main-content">
+    <app-header></app-header>
+    
+    <div class="invoices-content">
+      <div class="invoices-header">
+        <h1>Facturación</h1>
+        <div class="header-actions">
+          <div class="search-box">
+            <span class="material-icons search-icon">search</span>
+            <input 
+              type="text" 
+              placeholder="Buscar facturas..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearch()"
+              class="search-input"
+            >
+          </div>
+          <button class="add-btn">
+            <span class="material-icons">add</span>
+            Nueva Factura
+          </button>
+        </div>
+      </div>
+
+      <div class="invoices-table-container" *ngIf="!loading">
+        <table class="invoices-table">
+          <thead>
+            <tr>
+              <th>Nº Factura</th>
+              <th>Cliente</th>
+              <th>Fecha de Emisión</th>
+              <th>Fecha de Emisión</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let invoice of filteredInvoices" class="table-row">
+              <td class="invoice-number">{{ invoice.invoice_number }}</td>
+              <td class="customer-cell">
+                <div class="customer-info">
+                  <span class="customer-name">{{ invoice.customers?.name }}</span>
+                  <span class="customer-email">{{ invoice.customers?.email }}</span>
+                </div>
+              </td>
+              <td class="date-cell">{{ formatDate(invoice.issue_date) }}</td>
+              <td class="date-cell">{{ invoice.due_date ? formatDate(invoice.due_date) : '-' }}</td>
+              <td class="total-cell">${{ invoice.total.toFixed(2) }}</td>
+              <td class="status-cell">
+                <span class="status-badge" [class]="getStatusClass(invoice.status)">
+                  {{ invoice.status }}
+                </span>
+              </td>
+              <td class="status-cell">
+                <div class="status-indicator" [class]="getStatusClass(invoice.status)"></div>
+                <span class="status-text">{{ invoice.status === 'Pagada' ? '10' : '20' }}</span>
+              </td>
+              <td class="actions-cell">
+                <button class="action-btn view">
+                  <span class="material-icons">visibility</span>
+                </button>
+                <button class="action-btn edit">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button 
+                  *ngIf="invoice.status === 'Pendiente'"
+                  (click)="updateInvoiceStatus(invoice.id, 'Enviada')"
+                  class="action-btn send"
+                >
+                  <span class="material-icons">send</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>Cargando facturas...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && filteredInvoices.length === 0" class="empty-state">
+        <span class="material-icons empty-icon">receipt_long</span>
+        <h3>No se encontraron facturas</h3>
+        <p>Intenta ajustar tu búsqueda o crea una nueva factura.</p>
+      </div>
+    </div>
+  </div>
+</div>
